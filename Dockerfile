@@ -1,42 +1,21 @@
-FROM alpine:3.10
+FROM python:3.13-alpine
 LABEL maintainer="Matthew Delotavo <matthew@darumatic.com>"
 
-# Install system dependencies
-RUN apk add --no-cache --update \
-      python3 python3-dev gcc \
-      gfortran musl-dev g++ \
-      libffi-dev openssl-dev \
-      libxml2 libxml2-dev \
-      libxslt libxslt-dev \
-      libjpeg-turbo-dev zlib-dev \
-      npm \
-      git \
-      make \
-      coreutils \
-      gnupg gawk \
-      bash
+# Git supports plugin repositories. GnuPG supports encrypted KVM files.
+RUN apk add --no-cache git gnupg \
+ && python -m pip install --no-cache-dir "apigeecli==0.57.0" \
+ && python -m pip check \
+ && apigee --version
 
-# Install Python packages
-RUN pip3 install --no-cache --upgrade \
-      pip setuptools wheel \
- && pip3 install --no-cache --upgrade \
-      apigeecli>=0.51.1
-
-# Install global NPM packages
-RUN npm install -g \
-      apigeelint newman
-
-# Install git-crypt
-RUN git clone https://github.com/AGWA/git-crypt.git \
- && cd git-crypt \
- && make \
- && make install PREFIX=/usr/local
-
-# Install git-secret
-RUN git clone https://github.com/sobolevn/git-secret.git git-secret \
- && cd git-secret \
- && make build \
- && make \
- && make install PREFIX=/usr/local
+# Keep Node.js for proxy linting and Postman collections. npm is only needed at build time.
+RUN apk add --no-cache nodejs \
+ && apk add --no-cache --virtual .npm-build npm \
+ && npm install --global --no-audit --no-fund apigeelint@2.85.1 newman@6.2.3 \
+ && npm cache clean --force \
+ && apk del .npm-build \
+ && apigeelint --help \
+ && newman --version
 
 WORKDIR /home/apigee
+
+CMD ["apigee", "--help"]

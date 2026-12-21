@@ -4,57 +4,22 @@
 
 # Darumatic Apigee CICD Docker Image
 
-This Dockerfile builds a Docker image based on Alpine with various tools and libraries required for working with Apigee in a CICD environment. The image includes the following components:
+This image runs [apigeecli 0.57.0](https://pypi.org/project/apigeecli/0.57.0/)
+on Python 3.13 Alpine. Git is included for plugin management and GnuPG for
+encrypted key value maps. Node.js runs apigeelint 2.85.1 for proxy linting and Newman 6.2.3 for Postman collections.
 
-- Python 3 and its dependencies
-- Global NPM packages
-- Git-crypt
-- Git-secret
+## Build and run locally
 
-## Dependencies
-
-The following dependencies are installed in the Docker image:
-
-- Python 3 and its development headers
-- GCC, GFortran, Musl, and G++
-- Libffi, OpenSSL, and their development headers
-- LibXML2, LibXSLT, and their development headers
-- LibJPEG-Turbo and Zlib development headers
-- NPM
-- Git
-- Make
-- Coreutils
-- GnuPG and Gawk
-- Bash
-
-## Installed Packages
-
-The following Python packages are installed:
-
-- apigeecli (version 0.51.1 or higher)
-
-The following NPM packages are installed globally:
-
-- apigeelint
-- newman
-
-## Usage
-
-To pull the Docker image from Docker Hub, run the following command:
-
-```bash
-docker pull darumatic/apigee-cicd:latest
+```sh
+docker build -t apigee-cicd:0.57.0 .
+docker run --rm apigee-cicd:0.57.0 apigee --version
+docker run --rm apigee-cicd:0.57.0 apigee apis list --help
+docker run --rm apigee-cicd:0.57.0 apigeelint --help
+docker run --rm apigee-cicd:0.57.0 newman --version
 ```
 
-To run a container using the pulled image, run the following command:
+Running the image without arguments displays the CLI help. For an
+interactive shell, use `docker run --rm -it apigee-cicd:0.57.0 /bin/sh`.
 
-```bash
-docker run -it --rm darumatic/apigee-cicd:latest /bin/bash
-```
-
-This will start a new container and open an interactive Bash shell inside it. The working directory inside the container is set to /home/apigee.
-
-## Maintainer
-This Dockerfile is maintained by Matthew Delotavo:
-
-Email: matthew@darumatic.com
+CI jobs that used Bash, git-crypt or git-secret
+will need separate steps for those tools. The working directory remains /home/apigee.
